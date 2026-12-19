@@ -4,7 +4,7 @@
   "description": "Compare environment variable keys across dev, staging and production, and block bad deploys.",
   "private": true,
   "scripts": {
-    "build": "npm install --prefix server && npm install --prefix client && npm run build --prefix client",
+    "build": "build": "npm install --prefix server && npm install --prefix client --include=dev && npm run build --prefix client",
     "start": "node server/src/server.js",
     "dev:server": "npm run dev --prefix server",
     "dev:client": "npm run dev --prefix client",
