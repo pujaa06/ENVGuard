@@ -1,3 +1,5 @@
+process.env.JWT_SECRET = 'test_secret';
+
 const request = require('supertest');
 const app = require('../src/app');
 const { connectTestDB, clearDB, closeDB } = require('./helpers');
@@ -11,85 +13,61 @@ async function signup(email = 'a@test.com') {
   return res.body.token;
 }
 const authed = (token) => ({ Authorization: `Bearer ${token}` });
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-describe('check history', () => {
+// A project that already has a "production" environment with two keys.
+async function setupProject(token) {
+  const res = await request(app).post('/api/projects').set(authed(token)).send({ name: 'Shop API' });
+  const project = res.body.project;
+  await request(app)
+    .put(`/api/projects/${project._id}/environments/production`)
+    .set(authed(token))
+    .send({ keys: ['DB_URL', 'API_KEY'] });
+  return project;
+}
+
+const runCheck = (apiKey, keys) =>
+  request(app).post('/api/check').set('x-api-key', apiKey).send({ environment: 'production', keys });
+
+describe('deploy check history', () => {
   it('creates a log when a check runs', async () => {
     const token = await signup();
-    const project = await request(app).post('/api/projects').set(authed(token)).send({ name: 'Test Project' });
-    const projectId = project.body.project._id;
+    const project = await setupProject(token);
 
-    await request(app).post(`/api/projects/${projectId}/rotate-key`).set(authed(token));
+    const check = await runCheck(project.apiKey, ['DB_URL', 'API_KEY']);
+    expect(check.status).toBe(200);
 
-    const apiKey = project.body.project.apiKey;
-
-    await request(app)
-      .post('/api/check')
-      .set('x-api-key', apiKey)
-      .send({ environment: 'production', keys: [] });
-
-    const res = await request(app).get(`/api/projects/${projectId}/checks`).set(authed(token));
+    const res = await request(app).get(`/api/projects/${project._id}/checks`).set(authed(token));
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
     expect(res.body).toHaveLength(1);
+    expect(res.body[0].environment).toBe('production');
+    expect(res.body[0].ok).toBe(true);
+    expect(res.body[0].missing).toEqual([]);
   });
 
-  it('returns newest logs first', async () => {
+  it('lists the newest check first', async () => {
     const token = await signup();
+    const project = await setupProject(token);
 
-    // Create two projects
-    const proj1 = await request(app).post('/api/projects').set(authed(token)).send({ name: 'Proj1' });
-    const proj2 = await request(app).post('/api/projects').set(authed(token)).send({ name: 'Proj2' });
+    await runCheck(project.apiKey, ['DB_URL', 'API_KEY']); // passes (older)
+    await wait(15);
+    const failing = await runCheck(project.apiKey, ['DB_URL']); // fails, API_KEY missing (newer)
+    expect(failing.status).toBe(422);
 
-    const id1 = proj1.body.project._id;
-    const id2 = proj2.body.project._id;
-
-    // Two checks on proj1
-    await request(app)
-      .post(`/api/projects/${id1}/rotate-key`)
-      .set(authed(token))
-      .send();
-    await request(app)
-      .post(`/api/check`)
-      .set('x-api-key', project1.body.project.apiKey)
-      .send({ environment: 'prod', keys: [] });
-
-    await request(app)
-      .post(`/api/projects/${id1}/rotate-key`)
-      .set(authed(token))
-      .send();
-    await request(app)
-      .post(`/api/check`)
-      .set('x-api-key', project1.body.project.apiKey)
-      .send({ environment: 'prod', keys: [] });
-
-    // One check on proj2
-    await request(app)
-      .post(`/api/projects/${id2}/rotate-key`)
-      .set(authed(token))
-      .send();
-    await request(app)
-      .post(`/api/check`)
-      .set('x-api-key', project2.body.project.apiKey)
-      .send({ environment: 'prod', keys: [] });
-
-    const res = await request(app).get(`/api/projects/${id1}/checks`).set(authed(token));
+    const res = await request(app).get(`/api/projects/${project._id}/checks`).set(authed(token));
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(2);
-    // newest first
-    expect(res.body[0].environment).toBe('prod');
-    expect(res.body[1].environment).toBe('prod');
+    expect(res.body[0].ok).toBe(false);
+    expect(res.body[0].missing).toEqual(['API_KEY']);
+    expect(res.body[1].ok).toBe(true);
   });
 
-  it('returns 404 for a non-owner', async () => {
+  it('returns 404 for another user', async () => {
     const ownerToken = await signup('owner@test.com');
     const otherToken = await signup('other@test.com');
+    const project = await setupProject(ownerToken);
 
-    const proj = await request(app).post('/api/projects').set(authed(ownerToken)).send({ name: 'Owned Project' });
-    const projectId = proj.body.project._id;
-
-    const res = await request(app)
-      .get(`/api/projects/${projectId}/checks`)
-      .set(authed(otherToken));
+    const res = await request(app).get(`/api/projects/${project._id}/checks`).set(authed(otherToken));
     expect(res.status).toBe(404);
   });
 });
