@@ -21,7 +21,7 @@
 | **Demo and extra documents** | [Google Drive folder](https://drive.google.com/drive/folders/1588SG7jiUZAksPe-NC9AqMc1yHj5mT2D?usp=sharing) |
 | **Code0 development notes** | [docs/CODE0_NOTES.md](docs/CODE0_NOTES.md) |
 
-**Contents:** [1. Problem](#1-the-problem-and-the-solution) · [2. Features](#2-features-and-user-workflows) · [3. Screenshots](#3-screenshots) · [4. Technologies](#4-technologies-used) · [5. Architecture](#5-application-architecture) · [6. Setup](#6-setup-and-installation) · [7. Run](#7-run-the-application) · [8. Testing and debugging](#8-testing-and-debugging) · [9. Validation and errors](#9-validation-and-error-handling) · [10. Code0](#10-ai-development-experience-code0) · [11. Limitations](#11-known-limitations) · [12. Evaluation map](#12-how-this-project-maps-to-the-evaluation)
+**Contents:** [1. Problem](#1-the-problem-and-the-solution) · [2. Features](#2-features-and-user-workflows) · [3. Screenshots](#3-screenshots) · [4. Technologies](#4-technologies-used) · [5. Architecture](#5-application-architecture) · [6. Setup](#6-setup-and-installation) · [7. Run](#7-run-the-application) · [8. Testing and debugging](#8-testing-and-debugging) · [9. Validation and errors](#9-validation-and-error-handling) · [10. Code0](#10-ai-development-experience-code0) · [11. Limitations](#11-known-limitations) 
 
 ---
 
@@ -398,18 +398,6 @@ I used the **Code0 VS Code extension** with OpenRouter's free model. Code0 first
 
 ---
 
-## 12. How this project maps to the evaluation
 
-| Criterion | Where to look |
-|---|---|
-| **Technical skills and implementation (25%)** | Full MERN stack with JWT auth, a pure-logic comparison core, a pipeline API and CLI, a check history, deployed live: [sections 2, 4, 5](#2-features-and-user-workflows) |
-| **Code quality and maintainability (20%)** | Controller / route / model / middleware layers, separated `app.js` and `server.js`, a central error handler, pure functions in `utils/`, one shared ownership check: [section 5](#5-application-architecture) |
-| **Problem-solving (15%)** | Values never stored (stripped in the browser and rejected by the API), 422 for pipeline failures, logging that cannot break a deploy, test-database guard: [design decisions](#design-decisions) and [bugs fixed](#bugs-found-and-fixed) |
-| **AI tool usage (15%)** | Plans, branches, self-corrections, and the mistakes I caught in Code0's output: [section 10](#10-ai-development-experience-code0) and [docs/CODE0_NOTES.md](docs/CODE0_NOTES.md) |
-| **Functionality and testing (10%)** | 41 automated tests, CI, manual checks, live app: [section 8](#8-testing-and-debugging) |
-| **GitHub repository and documentation (10%)** | This README, [DEPLOY.md](DEPLOY.md), CI workflow, `.env.example`, no secrets committed |
-| **Independent understanding (5%)** | Plain-language design decisions, a documented bug table, and the notes of what I verified and changed myself |
-
----
 
 <p align="center"><b>Built by V Pujaa</b> · final-year B.Tech CSE (AI/ML), GITAM University, Bengaluru</p>
