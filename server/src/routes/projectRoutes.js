@@ -17,5 +17,6 @@ router.delete('/:id/environments/:name', environments.remove);
 
 router.get('/:id/matrix', analysis.matrix);
 router.get('/:id/compare', analysis.compare);
+router.get('/:id/checks', analysis.checks);
 
 module.exports = router;

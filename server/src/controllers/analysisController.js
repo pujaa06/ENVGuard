@@ -3,6 +3,7 @@ const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { compareKeys, buildMatrix } = require('../utils/compare');
 const { getOwnedProject } = require('./projectController');
+const CheckLog = require('../models/CheckLog');
 
 exports.matrix = asyncHandler(async (req, res) => {
   const project = await getOwnedProject(req);
@@ -24,4 +25,10 @@ exports.compare = asyncHandler(async (req, res) => {
   if (!envB) throw new AppError(`Environment "${b}" not found`, 404);
 
   res.json({ a: envA.name, b: envB.name, ...compareKeys(envA.keys, envB.keys) });
+});
+
+exports.checks = asyncHandler(async (req, res) => {
+  const project = await getOwnedProject(req);
+  const logs = await CheckLog.find({ project: project._id }).sort({ createdAt: -1 }).limit(20);
+  res.json(logs);
 });
